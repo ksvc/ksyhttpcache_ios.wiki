@@ -61,35 +61,30 @@ KSYMoviePlayerController *player = [[KSYMoviePlayerController alloc] initWithCon
 ```
 
 
-3. 状态监听
-   
-   - KSYHTTPCache发生错误时的发送CacheErrorNotification通知
-
+3. 监听状态  
+   KSYHTTPCache发生错误时的发送CacheErrorNotification通知  
    ```objectivec
    CacheErrorNotification
    ```
-   
-   - KSYHTTPCache缓存进度发送变化时发送CacheStatusNotification通知
-
+   KSYHTTPCache缓存进度发送变化时发送CacheStatusNotification通知  
    ```objectivec
    CacheStatusNotification
-  ```
-   
-   注册notification监听
+   ```  
+   注册notification监听  
    ```objectivec
    [[NSNotificationCenter defaultCenter] addObserver:self 
                selector:@selector(mediaCacheDidChanged:)
                name:CacheStatusNotification 
                object:nil];
    ```
-   去掉notification监听
+   去掉notification监听  
    ```objectivec
    [[NSNotificationCenter defaultCenter] removeObserver:self
                 name:CacheStatusNotification
                 object:nil];
     ```
 
-## 4.API接口文档
+## 4.API接口文档  
 API接口文档[在线版](https://ksvc.github.io/ksyhttpcache_ios/doc/html/index.html)  
 
 
