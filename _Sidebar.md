@@ -1,4 +1,4 @@
-# [[使用指南|Home]]
+# [[HTTPCache主页|Home]]
 
 ## 1. 使用说明
 * [[使用说明|instruction]]
