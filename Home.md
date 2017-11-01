@@ -22,16 +22,20 @@ KSY HTTPCache相当于本地的代理服务，使用KSY HTTPCache后，播放器
 
 
 ## 3.下载和使用
-下载framework目录下的KSYHTTPCache.framework，并添加到工程中，然后添加CocoaAsyncSocket，CocoaLumberjack，KSYMediaPlayer_iOS.framework依赖库到工程；
+### 3.1 此demo的编译和运行  
+1. 使用git下载源码或者从release页面下载zipg格式压缩包后解码  
+2. 打开终端，进入demo目录  
+3. 执行`pod install`命令  
+4. 成功后使用xcode打开新生成的KSYHTTPCacheDemo.xcworkspace工程文件即可编译和运行  
 
-若使用cocoaPods，需要在pods文件中引入
-    pod 'KSYHTTPCache'
-    pod 'KSYMediaPlayer_iOS'
-    执行pod install命令即可
+### 3.2 SDK的下载和使用  
+#### 3.2.1 下载SDK
+本SDK依赖cocopads中的CocoaAsyncSocket，CocoaLumberjack两个库，建议使用pod的方式下载和使用。  
+在Podfile文件中添加以下语句，执行pod install之后即可将sdk添加入工程  
+`pod 'ksyhttpcache'`  
 
-若要使用【预缓存】功能，需要引入KSYFileDownloader，即#import <KSYHTTPCache/KSYFileDownloader.h>，可参考demo工程下的ShowFileDownloader类
-
-为了保证正常工作，推荐在AppDelegate中开启和关闭服务，如下:
+#### 3.2.2 使用SDK
+1. KSYHTTPProxyService类实现了本地HTTP代理，一般在appDelegate中将其启动即可  
 ```objectivec
 #import <KSYHTTPCache/KSYHTTPProxyService.h>
 
@@ -41,18 +45,10 @@ KSY HTTPCache相当于本地的代理服务，使用KSY HTTPCache后，播放器
     [[KSYHTTPProxyService sharedInstance] startServer];
     return YES;
 }
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-    [[KSYHTTPProxyService sharedInstance] stopServer];
-}
-
-- (void)applicationWillEnterForeground:(UIApplication *)application {
-    [[KSYHTTPProxyService sharedInstance] startServer];
-}
 
 ```
 
-proxy与播放器的集成如下所示，通过getProxyUrl接口获得代理播放地址，进行播放。
-
+2. 使用[getProxyUrl](https://ksvc.github.io/ksyhttpcache_ios/doc/html/Classes/KSYHTTPProxyService.html#//api/name/getProxyUrl:)方法获取原始URL经过本地HTTP代理后的URL，之后将代理URL传递给播放器即可实现在播放的同时将文件cache到本地    
 ```objectivec
 //get proxy url from ksyhttpcache
 NSString *proxyUrl = [[KSYHTTPProxyService sharedInstance] getProxyUrl:@"http://maichang.kssws.ks-cdn.com/upload20150716161913.mp4"];
@@ -64,28 +60,8 @@ KSYMoviePlayerController *player = [[KSYMoviePlayerController alloc] initWithCon
 [player prepareToPlay];
 ```
 
-使用以上方法，proxy将采用默认配置。可采用如下方法自定义配置(需在startServer前设置)：
 
--  设置缓存区位置
-   ```objectivec
-  (void)setCacheRoot:(NSString *)cacheRoot
-   ```
-
--  缓存区大小限制策略（文件个数限制、文件总大小限制)，目前这两种策略只能二选一，且策略在每次播放完成或者退出播放时生效。
-   
-   - 使用限制文件总大小的策略，默认使用的是该策略，且缓存大小为500M
-
-   ```objectivec
-  -(void)setMaxCacheSizeLimited:(long long)maxCacheSize;
-   ```
-   
-   - 使用限制文件总个数的策略
-
-   ```objectivec
-   -(void)setMaxFilesCountLimited:(NSInteger)maxFilesCount;
-   ```
-
--  状态监听
+3. 状态监听
    
    - KSYHTTPCache发生错误时的发送CacheErrorNotification通知
 
@@ -113,73 +89,11 @@ KSYMoviePlayerController *player = [[KSYMoviePlayerController alloc] initWithCon
                 object:nil];
     ```
 
-
-## 4.其他接口说明
-
-
-对于http flv直播，如果播放器通过接口getProxyUrl( ur）获得播放地址，播放行为是：首次播放，边播放边缓存；以后播放相同url，则是回看缓存好的视频。
-而如果播放器通过getProxyUrl(url, newCache)获得播放地址，播放行为是：newCache参数为true，无论是否有url对应的缓存内容，都是播放并缓存新的直播内容。newCache为false，如果有url对应的缓存内容（命中缓存），播放时回看已缓存的直播内容；没有命中的缓存视频（未命中缓存），则播放并缓存新的直播内容。
-
-```objectivec
-(NSString*)getProxyUrl:(NSString*)url newCache:(BOOL)newCache;
-```
-```objectivec
-(NSString*)getProxyUrl:(NSString*)url;
-```
-启动server
-```objectivec
-(void)startServer;
-```
-关闭server
-```objectivec
-(void)stopServer;
-```
-查询server是否在运行状态
-```objectivec
-(BOOL)isRunning;
-```
-删除缓存区所以文件
-```objectivec
-(void)deleteAllCachesWithError:(NSError**)error;
-```
-删除某个url对应的缓存文件
-```objectivec
-(void)deleteCacheForUrl:(NSURL*)url error:(NSError**)error;
-```
- 查询某个url缓存是否完成
-```objectivec
--(BOOL)isCacheCompleteForUrl:(NSURL*)url;
-```
-获得缓存已完成文件列表
-```objectivec
--(NSArray*)getAllCachedFileListWithError:(NSError**)errors;
-```
-获得缓存未完成文件列表
-```objectivec
--(NSArray*)getAllCachingFileListWithError:(NSError**)error;
-```
-获得url对应缓存文件的路径
-```objectivec
--(NSString*)getCachedFilePathForUrl:(NSURL *)url;
-```
-获得url对应缓存未完成url对应的cache fragment
-```objectivec
--(NSArray*)getCacheFragmentForUrl:(NSURL *)url error:(NSError **)error;
-```
-查询缓存区位置
-```objectivec
--(NSString*)cacheRoot;
-```
-
-获得缓存区路径
-
-## 5.API接口文档
+## 4.API接口文档
 API接口文档[在线版](https://ksvc.github.io/ksyhttpcache_ios/doc/html/index.html)  
 
-## 6.其他文档
-请见[wiki](https://github.com/ksvc/ksyhttpcache_ios/wiki)
 
-## 7.反馈与建议
+## 5.反馈与建议
 - 主页：[金山云](http://www.ksyun.com/)
 - 邮箱：<zengfanping@kingsoft.com>
 - QQ讨论群：574179720
