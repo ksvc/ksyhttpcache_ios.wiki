@@ -1,4 +1,4 @@
-# [[HttpCache使用指南|Home]]
+# [[使用指南|Home]]
 
 ## 1. 使用说明
 * [[使用说明|instruction]]
