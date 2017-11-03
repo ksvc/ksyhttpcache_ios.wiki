@@ -1,7 +1,7 @@
 # [[HTTPCache主页|Home]]
 
 ## 1. 使用说明
-* [[使用说明|instruction]]
+* [[预缓存|PreCache]]
 
 ## 2. [在线API文档](https://ksvc.github.io/ksyhttpcache_ios/doc/html/index.html)
 
